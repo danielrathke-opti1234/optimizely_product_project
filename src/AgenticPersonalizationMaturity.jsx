@@ -180,7 +180,7 @@ const LEVELS = [
     trustBody:
       "This is where a human gives up the pen, and it is the single hardest adoption step in the model. The product has to be able to say, at any moment: here is what I am weighing, here are the options in play, here is what I have learned so far, and here is what I would do next. Explainability is not a reporting feature here — it is the thing that makes the capability sellable.",
     features: [
-      { n: "Personalization Strategist", d: "Decides where to personalize next and which approach fits, then works the opportunity through to a recommendation — inside the remit you set." },
+      { n: "Personalization Strategist", d: "Decides where to personalize next and which approach fits, then works the opportunity through to a recommendation — inside the remit you set. Advisory at this level." },
       { n: "Dynamic Experience", d: "Composition that adapts rather than branching into rule sprawl." },
       { n: "Cross-channel orchestration", d: "Web, app and email behaving as one journey rather than three islands." },
       { n: "Personalization Hub (proposed)", d: "Name, Audience, Status, Uplift, Justification — one place, finally." },
@@ -225,6 +225,7 @@ const LEVELS = [
     features: [
       { n: "Limitless Personalization (Mark + CMS)", d: "A genuinely bespoke experience assembled for the individual, at a scale no team could staff." },
       { n: "Front-end Experience Agent (Mark + Graph)", d: "Finds the relevant thing before a returning visitor bounces." },
+      { n: "Personalization Strategist (end-to-end loop)", d: "Runs the loop from opportunity to plan to build to monitoring, with approval checkpoints you define. Expanding to work with ODP, with CMS next." },
       { n: "Agentic-legible experiences", d: "The site readable by the agents doing the browsing." },
     ],
     gates: [

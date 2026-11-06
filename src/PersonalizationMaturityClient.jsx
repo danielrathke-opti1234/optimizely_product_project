@@ -219,7 +219,7 @@ const LEVELS = [
     ],
     mark: {
       does:
-        "The Personalization Strategist lands at this level. Mark reads your site and your traffic and hands back a ranked shortlist of where personalizing would actually change an outcome — replacing the blank canvas with a starting position. It then checks whether the data supports each idea and tells you plainly what is missing, before the sprint is spent.",
+        "The Personalization Strategist arrives at Level 4. At this level, Mark reads your site and your traffic and hands back a ranked shortlist of where personalizing would actually change an outcome — replacing the blank canvas with a starting position. It then checks whether the data supports each idea and tells you plainly what is missing, before the sprint is spent.",
       trust:
         "This is the point where Mark starts being most useful by telling you no. If your tracking, audience size or content will not support the idea, Mark says so before the sprint is spent rather than after the campaign underperforms. A recommendation always arrives with its reasoning and the signals behind it.",
     },
@@ -256,7 +256,7 @@ const LEVELS = [
 
       {
         n: "Personalization Strategist",
-        d: "Decides where to personalize next and which approach fits, then works the opportunity through to a recommendation you can act on.",
+        d: "Decides where to personalize next and which approach fits, then works the opportunity through to a recommendation you can act on. Used here in an advisory role: it recommends, and your team decides what gets built.",
         easy: "Covers the parts of the job nobody has time for — finding the opportunity, checking readiness, and deciding what happens next.",
         trust: "Every recommendation arrives with its reasoning and the data behind it, and it tells you when you are not ready. You remain the one who decides.",
       },
@@ -281,7 +281,7 @@ const LEVELS = [
     ],
     mark: {
       does:
-        "Mark helps you judge whether an adaptive approach genuinely fits before you commit, then turns the result into a decision rather than a chart — keep, change, expand, stop, or reuse. Limitless Personalization also sits at this level: the human defined the universe of pages or accounts, Mark handles production at a scale no team could staff.",
+        "Mark helps you judge whether an adaptive approach genuinely fits before you commit, then turns the result into a decision rather than a chart — keep, change, expand, stop, or reuse.",
       trust:
         "At this level the system is choosing who sees what, so explainability is the whole product. Mark answers, at any moment: here is what I am weighing, here are the options in play, here is what I have learned, and here is what I would do next. If the conditions for learning are not there — not enough traffic, no clear metric, options that barely differ — Mark tells you to run something simpler instead.",
     },
@@ -327,6 +327,12 @@ const LEVELS = [
         d: "Finds the most relevant next thing before a returning visitor leaves.",
         easy: "Works from content you already have. No new production required to make it useful.",
         trust: "It surfaces your published content, within your rules. It does not invent things about your business.",
+      },
+      {
+        n: "Personalization Strategist, end to end",
+        d: "Runs the whole loop: finds the opportunity, plans the campaign, builds it for your review and monitors performance after launch. Its reach is expanding to work with ODP, with CMS next.",
+        easy: "Covers the groundwork nobody has time for, so your program keeps moving without waiting on one person's spare time.",
+        trust: "Every plan and build is staged for your review, and it acts only after you approve. You define which checkpoints need a human.",
       },
       {
         n: "Agentic-legible experiences",

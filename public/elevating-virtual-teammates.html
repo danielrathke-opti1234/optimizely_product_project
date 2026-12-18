@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevating Virtual Teammates: Competitive Landscape and Plan</title>
+<style>
+  :root{
+    --bg-page:#F9FCF8; --surface:#FFFFFF; --border:#E4F0DA; --lfgreen:#ABFF44;
+    --green-text:#226B1E; --tint:#EEFFD9; --fir:#08251A; --fg:#202320; --muted:#616755;
+    --ok-fg:#226B1E; --ok-bg:#EEFFD9; --warn-fg:#B54707; --warn-bg:#FEF1C6;
+    --err-fg:#5D2E41; --err-bg:#FFDFE8; --info-fg:#036988; --info-bg:#E2F5F5;
+    --radius:12px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg-page);color:var(--fg);font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5;}
+  a{color:var(--green-text);}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+  /* Header */
+  header{background:var(--fir);color:#fff;}
+  .head-inner{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 24px 22px;flex-wrap:wrap;}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#cfe3c5;margin-bottom:6px;}
+  h1{font-size:28px;font-weight:700;line-height:1.2;}
+  .sub{color:#d9e6d3;margin-top:6px;font-size:15px;}
+  .switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;user-select:none;}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px;}
+  .track{width:44px;height:24px;border-radius:12px;background:#3d5546;position:relative;flex:none;transition:background .2s;}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;}
+  .switch input:checked + .track{background:var(--lfgreen);}
+  .switch input:checked + .track::after{transform:translateX(20px);background:var(--fir);}
+  .switch input:focus-visible + .track{outline:2px solid var(--lfgreen);outline-offset:2px;}
+  .switch.light .track{background:#c9d6c1;}
+
+  /* Tabs */
+  nav.tabs{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;}
+  .tabbar{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px 11px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .tab:hover{color:var(--fg);}
+  .tab.active{color:var(--fg);border-bottom-color:var(--lfgreen);}
+  .tab:focus-visible{outline:2px solid var(--green-text);outline-offset:-2px;}
+  .panel{display:none;padding:28px 0 48px;}
+  .panel.active{display:block;}
+
+  h2{font-size:22px;font-weight:700;margin-bottom:6px;}
+  h3{font-size:16px;font-weight:700;}
+  .lead{color:var(--muted);max-width:820px;margin-bottom:22px;}
+  .section{margin-top:30px;}
+  .section-title{font-size:16px;font-weight:700;margin-bottom:12px;}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .grid{display:grid;gap:16px;}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .g5{grid-template-columns:repeat(5,minmax(0,1fr));}
+
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .b-ok{color:var(--ok-fg);background:var(--ok-bg);}
+  .b-warn{color:var(--warn-fg);background:var(--warn-bg);}
+  .b-err{color:var(--err-fg);background:var(--err-bg);}
+  .b-info{color:var(--info-fg);background:var(--info-bg);}
+  .b-dark{color:#fff;background:var(--fir);}
+
+  .icon{width:22px;height:22px;stroke:var(--green-text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+
+  /* Landscape */
+  .timeline{position:relative;}
+  .tl-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;border-top:4px solid var(--fir);}
+  .tl-date{font-size:13px;font-weight:700;color:var(--green-text);}
+  .tl-name{font-size:17px;font-weight:700;margin:2px 0 4px;}
+  .tl-maker{font-size:13px;color:var(--muted);}
+  .tl-note{font-size:14px;margin-top:8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:var(--tint);color:var(--fg);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;}
+  .verdict{border-top:4px solid var(--border);}
+  .verdict.v-warn{border-top-color:var(--warn-fg);}
+  .verdict.v-ok{border-top-color:var(--green-text);}
+  .verdict.v-err{border-top-color:var(--err-fg);}
+  .verdict-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+  .verdict-head .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;}
+  .bet{background:var(--fir);color:#fff;border-radius:var(--radius);padding:24px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;}
+  .bet .k{color:var(--lfgreen);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+  .bet p{color:#e3ece0;}
+  .bet .big{font-size:21px;font-weight:700;color:#fff;margin:6px 0 10px;line-height:1.35;}
+  .bet ul{list-style:none;display:grid;gap:8px;}
+  .bet li{background:rgba(255,255,255,.07);border-radius:8px;padding:10px 12px;font-size:14px;color:#e3ece0;}
+  .bet li b{color:#fff;}
+
+  /* Segmented control */
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+  .seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap;}
+  .seg button{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;}
+  .seg button.on{background:var(--lfgreen);color:var(--fg);}
+  .seg button:focus-visible{outline:2px solid var(--green-text);outline-offset:1px;}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px;}
+
+  /* Comparison table */
+  .table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);}
+  table{border-collapse:collapse;width:100%;min-width:860px;}
+  th,td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--border);font-size:14px;}
+  thead th{background:var(--surface);font-size:13px;color:var(--muted);font-weight:700;}
+  thead th.vt{background:var(--fir);color:#fff;}
+  td.rowlab{font-weight:700;width:16%;}
+  td.vtcell{background:#f6fbf2;width:24%;}
+  td.vtcell .badge{margin-bottom:6px;}
+  tr:last-child td{border-bottom:0;}
+  tr.hidden{display:none;}
+  .dim-verdict{margin-top:14px;display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--fir);border-radius:var(--radius);padding:14px 16px;}
+
+  /* Filter chips */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;}
+  .filters button{border:1px solid var(--border);background:var(--surface);font:inherit;font-size:14px;font-weight:600;color:var(--fg);padding:7px 14px;border-radius:999px;cursor:pointer;}
+  .filters button.on{background:var(--fir);color:#fff;border-color:var(--fir);}
+  .filters button:focus-visible{outline:2px solid var(--green-text);outline-offset:1px;}
+
+  /* Flip cards */
+  .flipgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .flip{perspective:1200px;height:290px;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+  .flip.hide{display:none;}
+  .flip:focus-visible{outline:2px solid var(--green-text);outline-offset:3px;border-radius:var(--radius);}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .55s ease;transform-style:preserve-3d;}
+  .flip.flipped .flip-inner{transform:rotateY(180deg);}
+  @media (hover:hover){ .flip:hover .flip-inner{transform:rotateY(180deg);} }
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;}
+  .front{background:var(--surface);border:1px solid var(--border);}
+  .front .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;}
+  .front h3{font-size:18px;margin-bottom:8px;}
+  .front p{color:var(--muted);font-size:14px;}
+  .front .hint{margin-top:auto;font-size:12px;font-weight:700;color:var(--green-text);letter-spacing:.04em;text-transform:uppercase;}
+  .front .num{width:34px;height:34px;border-radius:50%;background:var(--fir);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;}
+  .back{background:var(--fir);color:#fff;transform:rotateY(180deg);overflow:auto;}
+  .back h3{font-size:16px;margin-bottom:10px;color:#fff;}
+  .back dl{display:grid;gap:9px;}
+  .back dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lfgreen);}
+  .back dd{font-size:13.5px;color:#e3ece0;}
+  .back .hz{margin-top:auto;padding-top:10px;}
+  .hz-pill{display:inline-block;background:var(--lfgreen);color:var(--fg);font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;}
+
+  /* Department diagram */
+  .dept{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+  .dept-row{display:flex;align-items:stretch;gap:10px;}
+  .node{flex:1;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg-page);text-align:center;min-width:0;}
+  .node .r{font-weight:700;font-size:14px;}
+  .node .d{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .node.lead{background:var(--fir);border-color:var(--fir);}
+  .node.lead .r{color:#fff;}
+  .node.lead .d{color:#cfe3c5;}
+  .arrow{display:flex;align-items:center;justify-content:center;flex:none;width:30px;}
+  .arrow svg{width:26px;height:26px;stroke:var(--green-text);fill:none;stroke-width:2;}
+  .layer{margin-top:12px;border-radius:10px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;}
+  .layer.mgr{background:var(--tint);border:1px dashed var(--green-text);}
+  .layer.mem{background:var(--lfgreen);color:var(--fg);}
+  .layer b{font-weight:700;}
+  .packet{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);}
+  .packet .chip{font-size:12.5px;padding:4px 10px;}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .vs ul{list-style:none;display:grid;gap:8px;margin-top:10px;}
+  .vs li{font-size:14px;padding-left:16px;position:relative;}
+  .vs li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--muted);}
+  .vs .ours li::before{background:var(--green-text);}
+
+  /* Roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+  .col-head{display:flex;justify-content:space-between;align-items:center;background:var(--fir);color:#fff;border-radius:10px 10px 0 0;padding:12px 16px;font-weight:700;}
+  .col-head span.c{font-size:12px;color:var(--lfgreen);font-weight:700;}
+  .col-body{background:var(--surface);border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;padding:12px;display:grid;gap:10px;align-content:start;min-height:200px;}
+  .ritem{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg-page);}
+  .ritem.hide{display:none;}
+  .ritem .t{font-weight:700;font-size:14.5px;margin-bottom:6px;}
+  .ritem .m{display:flex;gap:6px;flex-wrap:wrap;}
+  .ritem .why{font-size:13px;color:var(--muted);margin-top:6px;}
+  .note{margin-top:16px;font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+  .decision{margin-top:22px;background:var(--fir);color:#fff;border-radius:var(--radius);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+  .decision .q{font-size:19px;font-weight:700;}
+  .decision .o{display:flex;gap:10px;flex-wrap:wrap;}
+  .decision .o span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;}
+  .decision .o span.pick{background:var(--lfgreen);color:var(--fg);border-color:var(--lfgreen);}
+
+  /* Sources */
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;}
+  summary{font-weight:700;cursor:pointer;}
+  details ul{margin:10px 0 0 18px;display:grid;gap:6px;font-size:14px;}
+
+  footer{border-top:1px solid var(--border);padding:16px 0 28px;color:var(--muted);font-size:13px;}
+
+  @media (max-width:1000px){
+    .g5{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .g4{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .flipgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:760px){
+    .g3,.g4,.g5,.flipgrid,.road,.vs{grid-template-columns:1fr;}
+    .bet{grid-template-columns:1fr;}
+    .dept-row{flex-direction:column;}
+    .arrow{width:auto;height:22px;transform:rotate(90deg);}
+    .flip{height:310px;}
+    h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-inner">
+    <div>
+      <div class="kicker">VT strategy discussion &middot; December 2026</div>
+      <h1>Elevating Virtual Teammates</h1>
+      <div class="sub">How VTs compare with the new personal agents, and what to build next</div>
+    </div>
+    <label class="switch" title="Flip every card to show its details">
+      <input type="checkbox" id="showAll">
+      <span class="track" aria-hidden="true"></span>
+      <span>Show all card details</span>
+    </label>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Dashboard sections">
+  <div class="wrap tabbar" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="landscape">Landscape</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="compare">Head-to-head</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="gaps">Close the gaps</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="dept">Virtual department</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="roadmap">Roadmap</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="sources">Sources</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- LANDSCAPE -->
+  <section class="panel active" id="landscape" role="tabpanel">
+    <h2>Every major lab shipped a personal agent in four months</h2>
+    <p class="lead">They share one design. On the three things VTs are measured against (collaborative, proactive, connected), VTs are not clearly ahead on any one feature today. The opening is the combination nobody sells yet.</p>
+
+    <div class="grid g5 timeline">
+      <div class="tl-item"><div class="tl-date">Aug 11</div><div class="tl-name">Grok Bot</div><div class="tl-maker">xAI</div><div class="tl-note">Named bots with jobs. Team Bots in Slack and Teams.</div></div>
+      <div class="tl-item"><div class="tl-date">Sep 8</div><div class="tl-name">Muse</div><div class="tl-maker">Meta</div><div class="tl-note">A personal agent for one person&rsquo;s accounts.</div></div>
+      <div class="tl-item"><div class="tl-date">Sep 29</div><div class="tl-name">Dots</div><div class="tl-maker">OpenAI</div><div class="tl-note">One dot per person. &ldquo;Teams of dots&rdquo; is the stated direction.</div></div>
+      <div class="tl-item"><div class="tl-date">Oct 21</div><div class="tl-name">Duet</div><div class="tl-maker">Anthropic</div><div class="tl-note">Included in Claude plans. Team plans from Dec 17.</div></div>
+      <div class="tl-item"><div class="tl-date">Dec 9</div><div class="tl-name">Gemini Minis</div><div class="tl-maker">Google</div><div class="tl-note">Personal and team minis inside Workspace.</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Table stakes now</div>
+      <div class="chips">
+        <span class="chip">Own cloud computer</span><span class="chip">App connectors</span><span class="chip">Persistent memory</span><span class="chip">Schedules and triggers</span><span class="chip">Approval before risky actions</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Where VTs stand today</div>
+      <div class="grid g3">
+        <div class="card verdict v-warn">
+          <div class="verdict-head"><span class="t"><svg class="icon" viewBox="0 0 24 24"><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>Collaborative</span><span class="badge b-warn">Near parity</span></div>
+          <p>Ahead of Dots: VTs already message each other. Grok and Google match or lead, and they work inside Slack, Teams and Workspace, not one app.</p>
+        </div>
+        <div class="card verdict v-ok">
+          <div class="verdict-head"><span class="t"><svg class="icon" viewBox="0 0 24 24"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"/></svg>Proactive</span><span class="badge b-ok">Strongest area</span></div>
+          <p>Ready-made, multi-step role jobs that Optimizely maintains. Competitors mostly make you build routines. Gaps: fewer triggers, and VTs don&rsquo;t offer new work.</p>
+        </div>
+        <div class="card verdict v-err">
+          <div class="verdict-head"><span class="t"><svg class="icon" viewBox="0 0 24 24"><path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054z"/><path d="M4 20l3.5 -3.5"/><path d="M15 4l-3.5 3.5"/><path d="M20 9l-3.5 3.5"/></svg>Connected</span><span class="badge b-err">Behind</span></div>
+          <p>Tens of connectors against thousands, and no signed-in browser for apps without a connector.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section bet">
+      <div>
+        <div class="k">The opening</div>
+        <div class="big">Ready-made roles that run on their own, hand work to each other, and are shared by a team under its managers.</div>
+        <p>That is a virtual department. No competitor sells it today, and VTs are not there yet either. The window is short: OpenAI calls teams of dots its direction, and Google says multi-user team minis arrive in the coming weeks.</p>
+      </div>
+      <ul>
+        <li><b>Grok, the closest:</b> each bot keeps its own memory, even in a group chat.</li>
+        <li><b>Handoffs:</b> Grok passes text only between bots, and xAI warns parallel handoffs create duplicate work.</li>
+        <li><b>VTs today:</b> already message each other and can be shared by many people in their own DMs.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HEAD TO HEAD -->
+  <section class="panel" id="compare" role="tabpanel">
+    <h2>Head-to-head on the three dimensions</h2>
+    <p class="lead">Switch dimensions to compare. Turn on the toggle to see only the rows where VTs trail.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Dimension">
+        <button class="on" data-dim="collab">Collaborative</button>
+        <button data-dim="proactive">Proactive</button>
+        <button data-dim="connected">Connected</button>
+      </div>
+      <label class="switch light">
+        <input type="checkbox" id="trailOnly">
+        <span class="track" aria-hidden="true"></span>
+        <span>Only where VTs trail</span>
+      </label>
+    </div>
+    <div class="legend">VT status: <span class="badge b-ok">Ahead</span><span class="badge b-info">Parity</span><span class="badge b-err">Behind</span><span class="badge b-warn">To confirm</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th class="vt">Optimizely VTs</th><th>Grok Bot</th><th>Gemini Minis</th><th>ChatGPT Dots</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+    <div class="dim-verdict" id="dimVerdict"></div>
+  </section>
+
+  <!-- CLOSE THE GAPS -->
+  <section class="panel" id="gaps" role="tabpanel">
+    <h2>Close the gaps with competitors</h2>
+    <p class="lead">Most gaps can be closed by extending what Mark already has. Hover over a card, or select it, to see who does it today, what it builds on, and when.</p>
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filter by dimension">
+        <button class="on" data-f="all">All</button>
+        <button data-f="Collaborative">Collaborative</button>
+        <button data-f="Proactive">Proactive</button>
+        <button data-f="Connected">Connected</button>
+      </div>
+    </div>
+    <div class="flipgrid" id="gapGrid"></div>
+  </section>
+
+  <!-- VIRTUAL DEPARTMENT -->
+  <section class="panel" id="dept" role="tabpanel">
+    <h2>Go further: the virtual department</h2>
+    <p class="lead">Matching competitors reaches parity. A department of roles that work as one unit is where VTs could pull ahead. An example Growth department:</p>
+
+    <div class="dept">
+      <div class="layer mgr"><span><b>Manager&rsquo;s view:</b> every role&rsquo;s work in progress, blocked, waiting for approval, done</span><span class="badge b-dark">Human approves</span></div>
+      <div class="dept-row" style="margin-top:12px;">
+        <div class="node lead"><div class="r">Chief of Staff</div><div class="d">Department lead: routes, tracks, reports</div></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6l-6 6"/></svg></div>
+        <div class="node"><div class="r">Marketing Analyst</div><div class="d">Spots a drop</div></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6l-6 6"/></svg></div>
+        <div class="node"><div class="r">Personalization Strategist</div><div class="d">Designs the fix</div></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6l-6 6"/></svg></div>
+        <div class="node"><div class="r">CRO Manager</div><div class="d">Builds and tests it</div></div>
+        <div class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6l-6 6"/></svg></div>
+        <div class="node"><div class="r">Content Marketer</div><div class="d">Writes the content</div></div>
+      </div>
+      <div class="packet">Every handoff carries: <span class="chip">What was found</span><span class="chip">Evidence</span><span class="chip">Owner</span><span class="chip">Status</span><span class="chip">Next step</span></div>
+      <div class="layer mem"><span><b>One department memory:</b> brand, goals, decisions, what has been tried, who is working on what</span><span>Manager-approved changes</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Six building blocks</div>
+      <div class="flipgrid" id="deptGrid"></div>
+    </div>
+
+    <div class="section vs">
+      <div class="card">
+        <h3>Closest competitor today: Grok Bot</h3>
+        <ul>
+          <li>A primary bot coordinates up to 6 bots in a group chat</li>
+          <li>Each bot keeps its own memory</li>
+          <li>Handoffs between bots are text only</li>
+          <li>Parallel handoffs can create duplicate work</li>
+        </ul>
+      </div>
+      <div class="card ours">
+        <h3>What a VT department would add</h3>
+        <ul>
+          <li>Roles that ship ready-made, with handoffs already wired</li>
+          <li>One memory every role shares</li>
+          <li>Handoffs with evidence, owner and status</li>
+          <li>One manager&rsquo;s view across the whole team</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section class="panel" id="roadmap" role="tabpanel">
+    <h2>Order to build in</h2>
+    <p class="lead">Set handoffs and the manager&rsquo;s view come before the full department. A department is only as trustworthy as its handoffs, and field reviews showed those are the weakest link today.</p>
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filter by track">
+        <button class="on" data-r="all">All</button>
+        <button data-r="gap">Close the gaps</button>
+        <button data-r="dept">Virtual department</button>
+      </div>
+    </div>
+    <div class="road" id="roadGrid"></div>
+    <div class="note">Timing reflects how much each item extends what Mark already has. It is an estimate for discussion; engineering needs to size each item.</div>
+    <div class="decision">
+      <div class="q">The decision for leadership: how far do we go?</div>
+      <div class="o"><span>Match competitors</span><span class="pick">Commit to the department</span></div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="panel" id="sources" role="tabpanel">
+    <h2>Sources and caveats</h2>
+    <p class="lead">Market facts were checked on Dec 17, 2026. Links open in a new tab.</p>
+    <details open>
+      <summary>Competitor sources</summary>
+      <ul>
+        <li><a href="https://docs.grok.com/grok-bot/team-bots" target="_blank" rel="noopener noreferrer">Grok Team Bots documentation</a></li>
+        <li><a href="https://docs.grok.com/grok-bot/chat-and-collaboration" target="_blank" rel="noopener noreferrer">Grok Bot: message and collaborate</a></li>
+        <li><a href="https://grok.com/news/team-bots" target="_blank" rel="noopener noreferrer">Grok: Team Bots announcement</a></li>
+        <li><a href="https://www.taskade.com/blog/always-on-ai-agents" target="_blank" rel="noopener noreferrer">Taskade: Dots vs Muse vs Grok Bot (routines, triggers, memory)</a></li>
+        <li><a href="https://www.stork.ai/en/grok-bot-marketplace" target="_blank" rel="noopener noreferrer">Stork AI: Grok Bot marketplace review</a></li>
+        <li><a href="https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/" target="_blank" rel="noopener noreferrer">Meta: Introducing Muse</a></li>
+        <li><a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/" target="_blank" rel="noopener noreferrer">OpenAI: Bringing dots to more people</a></li>
+        <li><a href="https://flaviocopes.com/openai-dots/" target="_blank" rel="noopener noreferrer">Flavio Copes: A deep dive into OpenAI dots</a></li>
+        <li><a href="https://goremy.ai/blog/articles/openai-dots-personal-ai-agents-chatgpt-codex" target="_blank" rel="noopener noreferrer">Goremy: shared and team dots in code</a></li>
+        <li><a href="https://justinmckelvey.com/blog/claude-duet" target="_blank" rel="noopener noreferrer">Claude Duet availability on Team plans</a></li>
+        <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent" target="_blank" rel="noopener noreferrer">Google Cloud: What&rsquo;s new with the Gemini agent</a></li>
+        <li><a href="https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace" target="_blank" rel="noopener noreferrer">Google Workspace: Gemini agent and minis</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>Optimizely sources</summary>
+      <ul>
+        <li><a href="https://docs.optimizely.com/agent-platform/docs/manage-your-virtual-teammate" target="_blank" rel="noopener noreferrer">Manage your Virtual Teammate</a></li>
+        <li><a href="https://docs.optimizely.com/agent-platform/docs/connectors-tab-overview" target="_blank" rel="noopener noreferrer">Connectors tab overview</a></li>
+        <li><a href="https://docs.optimizely.com/agent-platform/docs/workflow-agent-triggers" target="_blank" rel="noopener noreferrer">Workflow agent triggers</a></li>
+        <li>VT field reviews: CompTIA, Enverus, Road Scholar, Personalization Strategist (Oct to Dec 2026)</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Caveats</summary>
+      <ul>
+        <li>How VTs work in the Mark IM interface, and that several people can use the same VT in their own DMs, reflects current product behavior. Public docs still describe Team Messages and Slack and Teams summaries.</li>
+        <li>Not confirmed: whether what a shared VT learns from one person carries over to everyone who uses it.</li>
+        <li>Not confirmed: the full connector list. Docs name about a dozen connector tools, plus approved remote MCPs.</li>
+        <li>The virtual department is a proposal. No customer in the field reviews has asked for it yet.</li>
+        <li>Pricing is intentionally left out.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer><div class="wrap">Prepared by Daniel Rathke for Product Leadership &middot; December 2026</div></footer>
+
+<script>
+(function(){
+  // ---------- Data ----------
+  var CMP = {
+    collab: {
+      rows: [
+        ["Shared across people", "parity", "One VT can be used by several people in their own DMs, based on their permissions.", "Team Bots: one bot, a private chat for each teammate (Team and Enterprise plans).", "Team minis get their own identity and email.", "One personal dot per person. Shared dots seen only in code."],
+        ["Agents working together", "parity", "VTs message each other to move work.", "Handoffs by message. Group chats of 2 to 6 bots. Text-only handoffs.", "The Gemini agent splits work across minis in parallel.", "&ldquo;Teams of dots&rdquo; is a stated future direction."],
+        ["Where you work with it", "behind", "Mark IM: direct messages and group chats.", "Grok app, Slack, Microsoft Teams, video calls.", "Gmail, Docs and Chat.", "ChatGPT, Slack, Microsoft Teams."],
+        ["Shared team memory", "confirm", "Persistent memory across conversations. Not confirmed whether learning carries across users.", "Team memory. An owner or manager approves what it learns from others.", "One shared cloud memory. Multi-user collaboration arriving in the coming weeks.", "Personal memory per dot."],
+        ["Oversight", "parity", "Managers direct and approve. Guardrails set what it shares with each audience.", "Owner, Manager and Collaborator roles.", "Human owner, agent registry, audit log, approval checkpoints.", "Workspace admin controls and Auto-review."]
+      ],
+      verdict: "<span class='badge b-warn'>Near parity</span><span>VTs lead Dots on agent-to-agent work. Grok and Google match or lead on shared agents, and they meet people in Slack, Teams and Workspace.</span>"
+    },
+    proactive: {
+      rows: [
+        ["How work starts", "behind", "Scheduled or webhook-triggered jobs.", "Routines on a schedule, or on Slack, GitHub, Linear, Sentry, PagerDuty, email or webhook events. Up to 50 per bot.", "Standing responsibilities that run continuously.", "Always on. Decides when to pause and wake. Runs background agents."],
+        ["Ready to use on day one", "ahead", "Role jobs Optimizely builds and maintains: multi-step workflow pipelines, active on hire.", "650+ templates, mostly user-submitted with no published vetting.", "You build your own in plain language and teach it skills.", "One general assistant you shape."],
+        ["Acting on its own", "parity", "Drafts and proposes by default. Specific actions can run automatically within set boundaries.", "Most actions run on their own, with approval cards for risky ones.", "Approval before sensitive actions.", "Custom Rules decide whether it acts or asks."],
+        ["Offers new work", "behind", "Runs the jobs it was given.", "Primary bot offers to take on work it spots.", "Not described.", "Proactive research is read-only."],
+        ["Learns a new routine", "behind", "New jobs are built as workflow agents.", "Save a job as a routine once it works, or let it watch you once.", "Teach it reusable skills in plain language.", "Learns from feedback."]
+      ],
+      verdict: "<span class='badge b-ok'>Strongest area</span><span>Ready-made role jobs are a real edge. Close it out with more trigger types, offering new work, and turning a working request into a job.</span>"
+    },
+    connected: {
+      rows: [
+        ["Breadth", "behind", "Tens of connectors (GA4, Google Ads, Search Console, Salesforce, Microsoft 365, Google Workspace, Adobe Analytics and more), approved remote MCPs and custom tools.", "Connector marketplace and MCP.", "Workspace built in, plus MCP to Jira, Microsoft 365, Salesforce, ServiceNow and Slack.", "4,000+ apps."],
+        ["Apps without a connector", "behind", "No signed-in browser fallback.", "Signs into any web app on its own cloud computer.", "Through MCP.", "Own cloud computer and browser, plus its own email address."],
+        ["Admin control of connectors", "parity", "Admins configure each connector and choose its tools. Each person or VT connects its own account.", "Admin controls on Team and Enterprise plans.", "IT-defined access and an agent gateway.", "Workspace controls for admins."]
+      ],
+      verdict: "<span class='badge b-err'>Behind</span><span>The biggest gap. Fill out the marketing stack with pre-built connectors, then add a supervised browser for apps without one.</span>"
+    }
+  };
+  var STATUS = {ahead:["b-ok","Ahead"], parity:["b-info","Parity"], behind:["b-err","Behind"], confirm:["b-warn","To confirm"]};
+
+  var GAPS = [
+    {area:"Collaborative", t:"Meet people in Slack and Teams", f:"Let people @mention a VT in Slack and Teams channels, not only in Mark IM.", today:"VTs work inside the Mark IM interface.", who:"Grok Team Bots (Slack, Teams, calls). Dots (Slack, Teams).", builds:"The Slack connector already reads and sends messages.", hz:"Next"},
+    {area:"Collaborative", t:"Team memory with approval", f:"What one person teaches a shared VT becomes a suggestion a manager approves for everyone.", today:"Not confirmed whether shared learning carries across users.", who:"Grok: an owner or manager approves what a Team Bot learns. Private notes stay per person.", builds:"VT memory, plus the Managers role in VT permissions.", hz:"Now"},
+    {area:"Proactive", t:"More ways to start work", f:"Start jobs when an email arrives, a Slack message comes in, a CMP task changes, or a metric crosses a line.", today:"Scheduled and webhook-triggered jobs.", who:"Grok routines: schedule plus Slack, GitHub, Linear, Sentry, PagerDuty, email and webhook events.", builds:"Webhook triggers already start jobs.", hz:"Now"},
+    {area:"Proactive", t:"VT offers new work", f:"When a run spots something new, the VT proposes a task or job for approval.", today:"VTs run the jobs they were given.", who:"Grok 1.0: the primary bot offers to take on work it spots.", builds:"Draft-and-approve is already the default.", hz:"Next"},
+    {area:"Proactive", t:"Save as job", f:"A request that worked in a DM becomes a scheduled job in one step.", today:"New jobs are built as workflow agents.", who:"Grok: save a job as a routine once it works.", builds:"Jobs are already workflow agents. Also a first step toward customer-built VTs.", hz:"Now"},
+    {area:"Connected", t:"Fill out the marketing stack", f:"Pre-built connectors for tools such as Marketo, Meta Ads, Shopify and Semrush.", today:"Tens of connectors plus approved remote MCPs.", who:"Dots: 4,000+ apps. Grok: connector marketplace and MCP.", builds:"Admins can already add remote MCP servers and custom tools.", hz:"Next"},
+    {area:"Connected", t:"Supervised browser fallback", f:"For apps with no connector, a browser the VT drives with approval, read-only first.", today:"No signed-in browser fallback.", who:"Grok, Dots and Muse each run their own cloud browser.", builds:"Mark already has web browsing tools.", hz:"Later"}
+  ];
+
+  var DEPT = [
+    {t:"A department lead VT", f:"The Chief of Staff takes a request, routes it to the right role, tracks it and reports back.", why:"Grok has a primary bot that coordinates others. We already ship the CoS.", builds:"Chief of Staff VT and VT-to-VT messaging.", hz:"Next"},
+    {t:"Set handoffs between roles", f:"Each handoff carries what was found, the evidence, the owner, the status and the next step.", why:"Replaces free text and exact status words, which broke jobs at CompTIA. Beats Grok&rsquo;s text-only handoffs.", builds:"VT-to-VT messaging and job outputs.", hz:"Next"},
+    {t:"One memory for the department", f:"Brand, goals, decisions, what has been tried and who is on what, shared by every VT.", why:"Grok keeps a separate memory per bot. Today each VT has its own memory too.", builds:"VT memory plus manager approval.", hz:"Later"},
+    {t:"A manager&rsquo;s view of the team", f:"One board across every VT: in progress, blocked, waiting for approval, done.", why:"Competitors show activity per agent. Supervise shows one teammate at a time.", builds:"Supervise activity and work history.", hz:"Now"},
+    {t:"Hire the department as a unit", f:"Hire a Growth department once, with handoffs already wired, shared by the marketing team.", why:"No competitor sells a ready-made team of roles.", builds:"The VT Directory and existing role VTs.", hz:"Later"},
+    {t:"Department brief", f:"Each week the lead VT reports what the department did, what is blocked and what it proposes next.", why:"Gives leaders one place to see the team&rsquo;s value.", builds:"The CoS Weekly Brief job.", hz:"Next"}
+  ];
+
+  var ROAD = {
+    Now:[["Team memory with approval","gap","Collaborative"],["More ways to start work","gap","Proactive"],["Save as job","gap","Proactive"],["A manager&rsquo;s view of the team","dept","Department"]],
+    Next:[["Set handoffs between roles","dept","Department"],["Chief of Staff as department lead","dept","Department"],["Meet people in Slack and Teams","gap","Collaborative"],["Fill out the marketing stack","gap","Connected"],["VT offers new work","gap","Proactive"],["Department brief","dept","Department"]],
+    Later:[["One memory for the department","dept","Department"],["Hire the department as a unit","dept","Department"],["Supervised browser fallback","gap","Connected"]]
+  };
+  var ROADSUB = {Now:"Extends what exists", Next:"Builds new pieces", Later:"Needs the earlier work"};
+
+  // ---------- Tabs ----------
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){t.classList.remove('active'); t.setAttribute('aria-selected','false');});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // ---------- Comparison ----------
+  var dim = 'collab';
+  var trailOnly = document.getElementById('trailOnly');
+  function renderCmp(){
+    var d = CMP[dim], html = '';
+    d.rows.forEach(function(r){
+      var s = STATUS[r[1]];
+      var hide = trailOnly.checked && !(r[1]==='behind' || r[1]==='confirm');
+      html += '<tr class="'+(hide?'hidden':'')+'"><td class="rowlab">'+r[0]+'</td><td class="vtcell"><span class="badge '+s[0]+'">'+s[1]+'</span><div>'+r[2]+'</div></td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>';
+    });
+    document.getElementById('cmpBody').innerHTML = html;
+    document.getElementById('dimVerdict').innerHTML = d.verdict;
+  }
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); dim = b.getAttribute('data-dim'); renderCmp();
+    });
+  });
+  trailOnly.addEventListener('change', renderCmp);
+  renderCmp();
+
+  // ---------- Flip cards ----------
+  function flipCard(o, i, isDept){
+    var tag = isDept ? '<span class="num">'+(i+1)+'</span>' : '<span class="badge b-info">'+o.area+'</span>';
+    var back = isDept
+      ? '<dl><dt>Why it matters</dt><dd>'+o.why+'</dd><dt>Builds on</dt><dd>'+o.builds+'</dd></dl>'
+      : '<dl><dt>VTs today</dt><dd>'+o.today+'</dd><dt>Who does it</dt><dd>'+o.who+'</dd><dt>Builds on in Mark</dt><dd>'+o.builds+'</dd></dl>';
+    return '<button class="flip" type="button" data-area="'+(o.area||'')+'" aria-pressed="false" aria-label="'+o.t.replace(/&rsquo;/g,"\u2019")+': show details">'
+      + '<div class="flip-inner">'
+      + '<div class="face front"><div class="top">'+tag+'<span class="hz-pill">'+o.hz+'</span></div><h3>'+o.t+'</h3><p>'+o.f+'</p><span class="hint">Hover or select for details</span></div>'
+      + '<div class="face back"><h3>'+o.t+'</h3>'+back+'<div class="hz"><span class="hz-pill">'+o.hz+'</span></div></div>'
+      + '</div></button>';
+  }
+  document.getElementById('gapGrid').innerHTML = GAPS.map(function(o,i){return flipCard(o,i,false);}).join('');
+  document.getElementById('deptGrid').innerHTML = DEPT.map(function(o,i){return flipCard(o,i,true);}).join('');
+
+  function bindFlips(){
+    document.querySelectorAll('.flip').forEach(function(c){
+      c.addEventListener('click', function(){
+        var on = !c.classList.contains('flipped');
+        c.classList.toggle('flipped', on); c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  }
+  bindFlips();
+
+  document.getElementById('showAll').addEventListener('change', function(e){
+    document.querySelectorAll('.flip').forEach(function(c){
+      c.classList.toggle('flipped', e.target.checked); c.setAttribute('aria-pressed', e.target.checked ? 'true':'false');
+    });
+  });
+
+  // Gap filters
+  document.querySelectorAll('#gaps .filters button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#gaps .filters button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var f = b.getAttribute('data-f');
+      document.querySelectorAll('#gapGrid .flip').forEach(function(c){
+        c.classList.toggle('hide', !(f==='all' || c.getAttribute('data-area')===f));
+      });
+    });
+  });
+
+  // ---------- Roadmap ----------
+  var roadHtml = '';
+  ['Now','Next','Later'].forEach(function(k){
+    roadHtml += '<div><div class="col-head">'+k+'<span class="c">'+ROADSUB[k]+'</span></div><div class="col-body">';
+    ROAD[k].forEach(function(it){
+      var trackBadge = it[1]==='dept' ? '<span class="badge b-dark">Virtual department</span>' : '<span class="badge b-ok">Close the gaps</span>';
+      var areaBadge = it[2]==='Department' ? '' : '<span class="badge b-info">'+it[2]+'</span>';
+      roadHtml += '<div class="ritem" data-track="'+it[1]+'"><div class="t">'+it[0]+'</div><div class="m">'+trackBadge+areaBadge+'</div></div>';
+    });
+    roadHtml += '</div></div>';
+  });
+  document.getElementById('roadGrid').innerHTML = roadHtml;
+  document.querySelectorAll('#roadmap .filters button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#roadmap .filters button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');
+      var r = b.getAttribute('data-r');
+      document.querySelectorAll('.ritem').forEach(function(it){
+        it.classList.toggle('hide', !(r==='all' || it.getAttribute('data-track')===r));
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -44,6 +44,7 @@ const MaturityCurveCab = lazy(() => import('./MaturityCurveCab.jsx'));
 const PersonalizationMaturityClient = lazy(() => import('./PersonalizationMaturityClient.jsx'));
 const PersonalizationSelfAssessment = lazy(() => import('./PersonalizationSelfAssessment.jsx'));
 const PersonalizationSellerProspectBoard = lazy(() => import('./PersonalizationSellerProspectBoard.jsx'));
+const PersonalizationUserFlows = lazy(() => import('./PersonalizationUserFlows.jsx'));
 
 const colors = {
   mint: 'border-mint/40 bg-mint/10 text-mint',
@@ -1053,6 +1054,13 @@ function PortfolioApp() {
 }
 
 function App() {
+  if (typeof window !== 'undefined' && /^\/personalization-user-flows\/?$/.test(window.location.pathname)) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#E4F0DA]" />}>
+        <PersonalizationUserFlows />
+      </Suspense>
+    );
+  }
   const isMaturityCurveCabRoute = typeof window !== 'undefined' && window.location.pathname.includes('maturity-curve-cab');
   const isSellerProspectBoardRoute = typeof window !== 'undefined' && window.location.pathname.includes('personalization-seller-prospect-board');
   const isSelfAssessmentRoute = typeof window !== 'undefined' && window.location.pathname.includes('personalization-self-assessment');
